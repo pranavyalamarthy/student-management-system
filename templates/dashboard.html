@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% from "macros.html" import grade_badge, attendance_badge %}
+
+{% block title %}Dashboard | Academic AMS{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="page-title">Academic Dashboard</h2>
+    <p class="page-subtitle">Overview of college academic performance</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="stat-value">{{ data.total_students }}</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+                <div>
+                    <div class="stat-value">{{ data.pass_percentage }}%</div>
+                    <div class="stat-label">Pass Percentage</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon purple"><i class="bi bi-graph-up"></i></div>
+                <div>
+                    <div class="stat-value">{{ data.avg_gpa }}</div>
+                    <div class="stat-label">Average GPA</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon orange"><i class="bi bi-percent"></i></div>
+                <div>
+                    <div class="stat-value">{{ data.avg_percentage }}%</div>
+                    <div class="stat-label">Class Average</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Top Scorer Card -->
+    <div class="col-lg-5">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="mb-0"><i class="bi bi-trophy text-warning me-2"></i>Top Scorer</h5>
+            </div>
+            <div class="card-body">
+                {% if data.topper %}
+                <div class="text-center py-3">
+                    <div class="display-6 text-primary mb-2">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                    <h4>{{ data.topper.full_name }}</h4>
+                    <p class="text-muted mb-2">{{ data.topper.student_id }} &bull; {{ data.topper.department }}</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <span class="badge bg-primary fs-6">{{ data.topper.percentage }}%</span>
+                        {{ grade_badge(data.topper.grade) }}
+                        <span class="badge bg-secondary fs-6">GPA {{ data.topper.gpa }}</span>
+                    </div>
+                    <a href="{{ url_for('report_card', student_id=data.topper.student_id) }}" class="btn btn-outline-primary btn-sm mt-3">
+                        View Report Card
+                    </a>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No students yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Statistics -->
+    <div class="col-lg-7">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Department Statistics</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Students</th>
+                                <th>Avg %</th>
+                                <th>Avg GPA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in data.department_stats %}
+                            <tr>
+                                <td>{{ dept.department }}</td>
+                                <td>{{ dept.count }}</td>
+                                <td>{{ dept.avg_percentage }}%</td>
+                                <td>{{ dept.avg_gpa }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center text-muted">No data</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Top Performers -->
+<div class="card table-card mt-4">
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-3">
+        <h5 class="mb-0"><i class="bi bi-star me-2"></i>Top Performers</h5>
+        <a href="{{ url_for('students_list') }}" class="btn btn-sm btn-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Sem</th>
+                        <th>%</th>
+                        <th>GPA</th>
+                        <th>Grade</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in data.recent_students %}
+                    <tr>
+                        <td>{{ s.student_id }}</td>
+                        <td>{{ s.full_name }}</td>
+                        <td>{{ s.department }}</td>
+                        <td>{{ s.semester }}</td>
+                        <td>{{ s.percentage }}%</td>
+                        <td>{{ s.gpa }}</td>
+                        <td>{{ grade_badge(s.grade) }}</td>
+                        <td>
+                            <a href="{{ url_for('student_detail', student_id=s.student_id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No students found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

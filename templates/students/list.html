@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "macros.html" import grade_badge, attendance_badge %}
+
+{% block title %}Students | Academic AMS{% endblock %}
+{% block page_heading %}View Students{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="page-title">Student Records</h2>
+        <p class="page-subtitle">{{ total }} student(s) found</p>
+    </div>
+    <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i> Add Student
+    </a>
+</div>
+
+<!-- Search & Filters -->
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('students_list') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Name, ID, email..." value="{{ search }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Department</label>
+            <select name="department" class="form-select">
+                <option value="">All</option>
+                {% for d in departments %}
+                <option value="{{ d }}" {% if department == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Semester</label>
+            <select name="semester" class="form-select">
+                <option value="">All</option>
+                {% for i in range(1, 9) %}
+                <option value="{{ i }}" {% if semester == i|string %}selected{% endif %}>Sem {{ i }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Sort By</label>
+            <select name="sort" class="form-select">
+                <option value="percentage" {% if sort_by == 'percentage' %}selected{% endif %}>Percentage</option>
+                <option value="gpa" {% if sort_by == 'gpa' %}selected{% endif %}>GPA</option>
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
+                <option value="attendance" {% if sort_by == 'attendance' %}selected{% endif %}>Attendance</option>
+                <option value="id" {% if sort_by == 'id' %}selected{% endif %}>Student ID</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary me-2"><i class="bi bi-search"></i> Filter</button>
+            <a href="{{ url_for('students_list') }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Students Table -->
+<div class="card table-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Sem</th>
+                        <th>%</th>
+                        <th>GPA</th>
+                        <th>Grade</th>
+                        <th>Attendance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td><strong>{{ s.student_id }}</strong></td>
+                        <td>{{ s.full_name }}</td>
+                        <td>{{ s.department }}</td>
+                        <td>{{ s.semester }}</td>
+                        <td>{{ s.percentage }}%</td>
+                        <td>{{ s.gpa }}</td>
+                        <td>{{ grade_badge(s.grade) }}</td>
+                        <td>{{ s.attendance_percentage }}% {{ attendance_badge(s.attendance_status) }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('student_detail', student_id=s.student_id) }}" class="btn btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('edit_student', student_id=s.student_id) }}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('report_card', student_id=s.student_id) }}" class="btn btn-outline-info" title="Report Card">
+                                    <i class="bi bi-file-text"></i>
+                                </a>
+                                <form action="{{ url_for('delete_student', student_id=s.student_id) }}" method="POST" class="d-inline delete-form">
+                                    <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                            No students found. <a href="{{ url_for('add_student') }}">Add one</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pages > 1 %}
+    <div class="card-footer bg-white">
+        <nav>
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                {% if page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('students_list', page=page-1, search=search, department=department, semester=semester, sort=sort_by) }}">Previous</a>
+                </li>
+                {% endif %}
+                {% for p in range(1, pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('students_list', page=p, search=search, department=department, semester=semester, sort=sort_by) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                {% if page < pages %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('students_list', page=page+1, search=search, department=department, semester=semester, sort=sort_by) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

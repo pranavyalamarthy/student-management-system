@@ -1,0 +1,23 @@
+{% macro grade_badge(grade) %}
+    {% if grade == 'A+' %}
+        <span class="badge badge-grade-a-plus">{{ grade }}</span>
+    {% elif grade == 'A' %}
+        <span class="badge badge-grade-a">{{ grade }}</span>
+    {% elif grade == 'B' %}
+        <span class="badge badge-grade-b">{{ grade }}</span>
+    {% elif grade == 'C' %}
+        <span class="badge badge-grade-c">{{ grade }}</span>
+    {% else %}
+        <span class="badge badge-grade-fail">{{ grade }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro attendance_badge(status) %}
+    {% if status == 'Good' %}
+        <span class="badge badge-attendance-good">{{ status }}</span>
+    {% elif status == 'Warning' %}
+        <span class="badge badge-attendance-warning">{{ status }}</span>
+    {% else %}
+        <span class="badge badge-attendance-critical">{{ status }}</span>
+    {% endif %}
+{% endmacro %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "macros.html" import grade_badge, attendance_badge %}
+
+{% block title %}{{ student.full_name }} | Academic AMS{% endblock %}
+{% block page_heading %}Student Details{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 no-print">
+    <div>
+        <h2 class="page-title">{{ student.full_name }}</h2>
+        <p class="page-subtitle">{{ student.student_id }} &bull; {{ student.department }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('edit_student', student_id=student.student_id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Update
+        </a>
+        <a href="{{ url_for('report_card', student_id=student.student_id) }}" class="btn btn-info text-white">
+            <i class="bi bi-file-text"></i> Report Card
+        </a>
+        <a href="{{ url_for('students_list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card table-card">
+            <div class="card-body text-center py-4">
+                <div class="display-4 text-primary mb-2"><i class="bi bi-person-circle"></i></div>
+                <h4>{{ student.full_name }}</h4>
+                <p class="text-muted">{{ student.student_id }}</p>
+                <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                    {{ grade_badge(student.grade) }}
+                    <span class="badge bg-primary">GPA {{ student.gpa }}</span>
+                    {% if student.result_status == 'PASS' %}
+                    <span class="badge bg-success">PASS</span>
+                    {% else %}
+                    <span class="badge bg-danger">FAIL</span>
+                    {% endif %}
+                </div>
+                <hr>
+                <div class="text-start small">
+                    <p><i class="bi bi-envelope me-2"></i>{{ student.email }}</p>
+                    <p><i class="bi bi-telephone me-2"></i>{{ student.phone_number }}</p>
+                    <p><i class="bi bi-building me-2"></i>{{ student.department }}</p>
+                    <p><i class="bi bi-calendar me-2"></i>Sem {{ student.semester }} &bull; Sec {{ student.section }}</p>
+                    <p><i class="bi bi-calendar3 me-2"></i>{{ student.academic_year }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card table-card mb-4">
+            <div class="card-header bg-white"><h5 class="mb-0">Subject Marks</h5></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for key, label in subject_labels.items() %}
+                    <div class="col-md-4 col-6">
+                        <div class="subject-mark-box">
+                            <small class="text-muted">{{ label }}</small>
+                            <div class="mark">{{ student[key] }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card table-card">
+                    <div class="card-header bg-white"><h6 class="mb-0">Academic Results</h6></div>
+                    <div class="card-body">
+                        <table class="table table-sm mb-0">
+                            <tr><td>Total Marks</td><td class="fw-bold">{{ student.total_marks }}</td></tr>
+                            <tr><td>Average</td><td class="fw-bold">{{ student.average_marks }}</td></tr>
+                            <tr><td>Percentage</td><td class="fw-bold text-primary">{{ student.percentage }}%</td></tr>
+                            <tr><td>GPA / CGPA</td><td class="fw-bold">{{ student.gpa }}</td></tr>
+                            <tr><td>Grade</td><td>{{ grade_badge(student.grade) }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card table-card">
+                    <div class="card-header bg-white"><h6 class="mb-0">Attendance</h6></div>
+                    <div class="card-body text-center py-4">
+                        <div class="display-6 fw-bold text-primary">{{ student.attendance_percentage }}%</div>
+                        <p class="mb-0">Status: {{ attendance_badge(student.attendance_status) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "macros.html" import grade_badge %}
+
+{% block title %}Reports | Academic AMS{% endblock %}
+{% block page_heading %}Academic Reports{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="page-title">Reports Overview</h2>
+    <p class="page-subtitle">Performance analysis and academic insights</p>
+</div>
+
+<div class="row g-4">
+    <!-- Top Students -->
+    <div class="col-lg-6">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-trophy text-warning me-2"></i>Top 5 Students</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr><th>Rank</th><th>Name</th><th>Dept</th><th>%</th><th>Grade</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in data.top_students %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ loop.index }}</span></td>
+                                <td>{{ s.full_name }}</td>
+                                <td>{{ s.department }}</td>
+                                <td>{{ s.percentage }}%</td>
+                                <td>{{ grade_badge(s.grade) }}</td>
+                                <td>
+                                    <a href="{{ url_for('report_card', student_id=s.student_id) }}" class="btn btn-sm btn-outline-primary">Card</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center text-muted">No data</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Failed Students -->
+    <div class="col-lg-6">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Failed Students</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr><th>ID</th><th>Name</th><th>%</th><th>GPA</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in data.failed %}
+                            <tr>
+                                <td>{{ s.student_id }}</td>
+                                <td>{{ s.full_name }}</td>
+                                <td class="text-danger">{{ s.percentage }}%</td>
+                                <td>{{ s.gpa }}</td>
+                                <td>
+                                    <a href="{{ url_for('edit_student', student_id=s.student_id) }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-success py-3">No failed students!</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Quick Links -->
+<div class="card table-card mt-4">
+    <div class="card-header bg-white border-0">
+        <h5 class="mb-0"><i class="bi bi-building me-2"></i>Department Reports</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Filter students by department to view department-wise performance.</p>
+        <div class="d-flex flex-wrap gap-2">
+            {% for dept in data.departments %}
+            <a href="{{ url_for('students_list', department=dept) }}" class="btn btn-outline-primary">
+                {{ dept }}
+            </a>
+            {% else %}
+            <span class="text-muted">No departments found.</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
